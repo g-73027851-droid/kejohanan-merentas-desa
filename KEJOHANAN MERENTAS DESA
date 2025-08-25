@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Kejohanan Merentas Desa - SK Kem Iskandar</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .delima { background: linear-gradient(135deg, #dc2626, #ef4444); }
+        .nilam { background: linear-gradient(135deg, #2563eb, #3b82f6); }
+        .topaz { background: linear-gradient(135deg, #d97706, #f59e0b); }
+        .zamrud { background: linear-gradient(135deg, #059669, #10b981); }
+        .trophy-animation { animation: bounce 2s infinite; }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+        
+
+        
+        .winner-glow {
+            animation: winnerGlow 2s ease-in-out infinite alternate;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+        }
+        
+        @keyframes winnerGlow {
+            0% { box-shadow: 0 0 20px rgba(255, 215, 0, 0.6); }
+            100% { box-shadow: 0 0 40px rgba(255, 215, 0, 1); }
+        }
+        
+        /* Tab Styles */
+        .category-tab-8, .category-tab-10, .category-tab-12 {
+            background: #f3f4f6;
+            color: #6b7280;
+            border: 2px solid transparent;
+        }
+        
+        /* 8 Years - Yellow */
+        .category-tab-8:hover {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        
+        .category-tab-8.active {
+            background: #f59e0b;
+            color: white;
+            border-color: #d97706;
+            box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.3);
+        }
+        
+        /* 10 Years - Light Blue */
+        .category-tab-10:hover {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+        
+        .category-tab-10.active {
+            background: #60a5fa;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 4px 6px -1px rgba(96, 165, 250, 0.3);
+        }
+        
+        /* 12 Years - Pink */
+        .category-tab-12:hover {
+            background: #fce7f3;
+            color: #be185d;
+        }
+        
+        .category-tab-12.active {
+            background: #ec4899;
+            color: white;
+            border-color: #db2777;
+            box-shadow: 0 4px 6px -1px rgba(236, 72, 153, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div id="headerSection" class="text-center mb-8 relative rounded-2xl overflow-hidden bg-gradient-to-br from-blue-50 to-indigo-100 p-8">
+            <!-- Background Image Overlay -->
+            <div id="headerBackground" class="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-0 transition-opacity duration-500" style="background-image: none;"></div>
+            
+            <!-- Dark Overlay for better text readability when background image is present -->
+            <div id="headerOverlay" class="absolute inset-0 bg-black opacity-0 transition-opacity duration-500"></div>
+            
+            <!-- Header Content -->
+            <div class="relative z-10">
+                <h1 id="headerTitle" class="text-4xl font-bold text-gray-800 mb-2 transition-colors duration-500">🏃‍♂️ <span id="tournamentName">Kejohanan Merentas Desa</span></h1>
+                <h2 id="headerSubtitle" class="text-2xl font-semibold text-blue-600 transition-colors duration-500"><span id="schoolName">SEKOLAH KEBANGSAAN KEM ISKANDAR</span></h2>
+                <p id="headerDescription" class="text-gray-600 mt-2 transition-colors duration-500">Sistem Pemarkahan Automatik</p>
+            </div>
+        </div>
+
+        <!-- Main Dashboard - Kedudukan Pasukan -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+            <h3 class="text-2xl font-bold text-center mb-6 text-gray-800">🏆 Kedudukan Keseluruhan</h3>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4" id="leaderboard">
+                <!-- Pasukan cards akan dipaparkan di sini -->
+            </div>
+        </div>
+
+
+
+        <!-- Butang Admin Login -->
+        <div class="text-center mb-8">
+            <button onclick="showAdminLogin()" class="bg-purple-600 hover:bg-purple-700 text-white px-6 py-3 rounded-lg font-medium transition-colors text-lg">
+                🔐 ADMIN
+            </button>
+        </div>
+
+        <!-- Kawalan Admin (Tersembunyi) -->
+        <div id="adminPanel" class="bg-white rounded-2xl shadow-xl p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">⚙️ Kawalan Admin</h3>
+                <div class="flex gap-2">
+                    <button onclick="downloadPDF()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                        📄 Download PDF
+                    </button>
+                    <button onclick="adminLogout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                        🚪 KELUAR
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tournament Name Controls -->
+            <div class="mb-6 bg-gradient-to-r from-blue-50 to-cyan-50 rounded-xl p-4 border-2 border-blue-200">
+                <h4 class="text-lg font-bold text-blue-700 mb-3">✏️ Tetapan Nama Kejohanan</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Kejohanan:</label>
+                        <input type="text" id="tournamentNameInput" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" placeholder="Kejohanan Merentas Desa">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Nama Sekolah:</label>
+                        <input type="text" id="schoolNameInput" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm" placeholder="SEKOLAH KEBANGSAAN KEM ISKANDAR">
+                    </div>
+                </div>
+                <div class="flex gap-2 mt-3">
+                    <button onclick="updateTournamentNames()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                        💾 Simpan Perubahan
+                    </button>
+                    <button onclick="resetTournamentNames()" class="bg-gray-500 hover:bg-gray-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                        🔄 Reset Asal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Background Image Controls -->
+            <div class="mb-6 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl p-4 border-2 border-purple-200">
+                <h4 class="text-lg font-bold text-purple-700 mb-3">🖼️ Tetapan Gambar Latar Header</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Muat Naik Gambar:</label>
+                        <input type="file" id="backgroundImageInput" accept="image/*" onchange="handleBackgroundImage()" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent text-sm">
+                        <p class="text-xs text-gray-500 mt-1">Format: JPG, PNG, GIF (Maksimum 5MB)</p>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="removeBackgroundImage()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2 justify-center">
+                            🗑️ Buang Gambar
+                        </button>
+                        <button onclick="resetHeaderText()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2 justify-center">
+                            🔄 Reset Teks
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Preview Status -->
+                <div id="imageStatus" class="mt-3 p-2 rounded-lg bg-gray-100 text-sm text-gray-600">
+                    📷 Status: Tiada gambar latar dipilih
+                </div>
+            </div>
+            
+            <!-- Pilih Kategori dengan Tab -->
+            <div class="mb-6">
+                <label class="block text-sm font-medium text-gray-700 mb-3">Pilih Kategori Acara:</label>
+                
+                <!-- Tab Navigation -->
+                <div class="flex flex-wrap justify-center gap-2 mb-4" id="categoryTabs">
+                    <button onclick="selectCategory('perempuan8')" class="category-tab-8 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="perempuan8">
+                        👧 Perempuan 8 Tahun
+                    </button>
+                    <button onclick="selectCategory('lelaki8')" class="category-tab-8 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="lelaki8">
+                        👦 Lelaki 8 Tahun
+                    </button>
+                    <button onclick="selectCategory('perempuan10')" class="category-tab-10 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="perempuan10">
+                        👧 Perempuan 10 Tahun
+                    </button>
+                    <button onclick="selectCategory('lelaki10')" class="category-tab-10 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="lelaki10">
+                        👦 Lelaki 10 Tahun
+                    </button>
+                    <button onclick="selectCategory('perempuan12')" class="category-tab-12 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="perempuan12">
+                        👧 Perempuan 12 Tahun
+                    </button>
+                    <button onclick="selectCategory('lelaki12')" class="category-tab-12 px-4 py-2 rounded-lg font-medium transition-colors text-sm" data-category="lelaki12">
+                        👦 Lelaki 12 Tahun
+                    </button>
+                </div>
+                
+
+                
+                <!-- Hidden input to store current category -->
+                <input type="hidden" id="currentCategory" value="perempuan8">
+            </div>
+
+            <!-- Grid Kedudukan untuk Setiap Kategori -->
+            <div id="positionGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Delima -->
+                <div class="bg-gradient-to-br from-red-50 to-red-100 rounded-xl p-4 border-2 border-red-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-red-700">🔴 DELIMA</h4>
+                        <button onclick="clearTeamCategory('delima')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs font-medium transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                    <div class="space-y-2" id="delimaPositions">
+                        <!-- Kedudukan akan dipaparkan di sini -->
+                    </div>
+                </div>
+
+                <!-- Nilam -->
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl p-4 border-2 border-blue-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-blue-700">🔵 NILAM</h4>
+                        <button onclick="clearTeamCategory('nilam')" class="bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs font-medium transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                    <div class="space-y-2" id="nilamPositions">
+                        <!-- Kedudukan akan dipaparkan di sini -->
+                    </div>
+                </div>
+
+                <!-- Topaz -->
+                <div class="bg-gradient-to-br from-yellow-50 to-yellow-100 rounded-xl p-4 border-2 border-yellow-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-yellow-700">🟡 TOPAZ</h4>
+                        <button onclick="clearTeamCategory('topaz')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-2 py-1 rounded text-xs font-medium transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                    <div class="space-y-2" id="topazPositions">
+                        <!-- Kedudukan akan dipaparkan di sini -->
+                    </div>
+                </div>
+
+                <!-- Zamrud -->
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-xl p-4 border-2 border-green-200">
+                    <div class="flex items-center justify-between mb-3">
+                        <h4 class="text-lg font-bold text-green-700">🟢 ZAMRUD</h4>
+                        <button onclick="clearTeamCategory('zamrud')" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs font-medium transition-colors">
+                            Clear
+                        </button>
+                    </div>
+                    <div class="space-y-2" id="zamrudPositions">
+                        <!-- Kedudukan akan dipaparkan di sini -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danger Zone - Butang Berbahaya di Bawah -->
+            <div class="mt-8 pt-6 border-t-2 border-red-200">
+                <div class="bg-red-50 rounded-xl p-4 mb-4">
+                    <h4 class="text-lg font-bold text-red-700 mb-2">⚠️ KAWASAN BERBAHAYA</h4>
+                    <p class="text-sm text-red-600 mb-3">Butang-butang di bawah akan memadamkan data. Gunakan dengan berhati-hati!</p>
+                    
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="clearCurrentCategory()" class="bg-orange-500 hover:bg-orange-600 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                            🗑️ Kosongkan Kategori Semasa
+                        </button>
+                        <button onclick="resetAll()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-medium transition-colors text-sm flex items-center gap-2">
+                            🚨 Reset SEMUA Keputusan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+
+
+    <script>
+        // Data struktur untuk menyimpan markah
+        let scores = {
+            perempuan8: { delima: [], nilam: [], topaz: [], zamrud: [] },
+            lelaki8: { delima: [], nilam: [], topaz: [], zamrud: [] },
+            perempuan10: { delima: [], nilam: [], topaz: [], zamrud: [] },
+            lelaki10: { delima: [], nilam: [], topaz: [], zamrud: [] },
+            perempuan12: { delima: [], nilam: [], topaz: [], zamrud: [] },
+            lelaki12: { delima: [], nilam: [], topaz: [], zamrud: [] }
+        };
+
+        // Konfigurasi pasukan
+        const teams = {
+            delima: { name: 'DELIMA', color: 'red', emoji: '🔴' },
+            nilam: { name: 'NILAM', color: 'blue', emoji: '🔵' },
+            topaz: { name: 'TOPAZ', color: 'yellow', emoji: '🟡' },
+            zamrud: { name: 'ZAMRUD', color: 'green', emoji: '🟢' }
+        };
+
+        // Muat data dari localStorage jika ada
+        function loadData() {
+            const savedData = localStorage.getItem('crossCountryScores');
+            if (savedData) {
+                scores = JSON.parse(savedData);
+            }
+        }
+
+        // Simpan data ke localStorage
+        function saveData() {
+            localStorage.setItem('crossCountryScores', JSON.stringify(scores));
+        }
+
+        // Kira jumlah markah untuk setiap pasukan
+        function calculateTotalScores() {
+            const totals = { delima: 0, nilam: 0, topaz: 0, zamrud: 0 };
+            
+            Object.keys(scores).forEach(category => {
+                Object.keys(scores[category]).forEach(team => {
+                    totals[team] += scores[category][team].reduce((sum, score) => sum + score, 0);
+                });
+            });
+            
+            return totals;
+        }
+
+        // Papar kedudukan keseluruhan
+        function updateLeaderboard() {
+            const totals = calculateTotalScores();
+            const sortedTeams = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+            
+            const leaderboard = document.getElementById('leaderboard');
+            leaderboard.innerHTML = '';
+            
+            // Check if there's a clear winner (first place has more points than second)
+            const hasWinner = sortedTeams.length > 1 && sortedTeams[0][1] > sortedTeams[1][1] && sortedTeams[0][1] > 0;
+            
+            sortedTeams.forEach(([teamKey, score], index) => {
+                const team = teams[teamKey];
+                const position = index + 1;
+                let medal = '';
+                let extraClass = '';
+                
+                if (position === 1) {
+                    medal = '🥇';
+                    extraClass = 'trophy-animation ring-4 ring-yellow-300';
+                    if (hasWinner) {
+                        extraClass += ' winner-glow';
+                    }
+                } else if (position === 2) {
+                    medal = '🥈';
+                    extraClass = 'ring-2 ring-gray-300';
+                } else if (position === 3) {
+                    medal = '🥉';
+                    extraClass = 'ring-2 ring-orange-300';
+                }
+                
+                leaderboard.innerHTML += `
+                    <div class="bg-gradient-to-br from-${team.color}-500 to-${team.color}-600 text-white rounded-xl p-6 text-center ${extraClass} transition-all duration-300 cursor-pointer" onclick="showTeamBreakdown('${teamKey}')">
+                        <div class="text-3xl mb-2">${medal} ${team.emoji}</div>
+                        <h4 class="text-xl font-bold mb-2">${team.name}</h4>
+                        <div class="text-3xl font-bold">${score}</div>
+                        <div class="text-sm opacity-90">mata</div>
+                        <div class="text-xs opacity-75 mt-1">Kedudukan #${position}</div>
+                        <div class="text-xs opacity-75 mt-1">Klik untuk pecahan</div>
+                    </div>
+                `;
+            });
+            
+
+        }
+
+
+
+        // Papar pecahan markah untuk pasukan
+        window.showTeamBreakdown = function(teamKey) {
+            const team = teams[teamKey];
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            // Create modal HTML
+            const modalHTML = `
+                <div id="breakdownModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeBreakdownModal()">
+                    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center mb-4">
+                            <div class="text-4xl mb-2">${team.emoji}</div>
+                            <h3 class="text-2xl font-bold text-gray-800">PECAHAN MARKAH</h3>
+                            <h4 class="text-xl font-semibold text-${team.color}-600">${team.name}</h4>
+                        </div>
+                        
+                        <div class="space-y-3 mb-6">
+                            ${Object.keys(scores).map(category => {
+                                const categoryScore = scores[category][teamKey].reduce((sum, score) => sum + score, 0);
+                                return `
+                                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                                        <span class="font-medium text-gray-700">${categoryNames[category]}</span>
+                                        <span class="font-bold text-${team.color}-600">${categoryScore} mata</span>
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        <div class="border-t pt-4">
+                            <div class="flex justify-between items-center p-3 bg-${team.color}-100 rounded-lg">
+                                <span class="font-bold text-gray-800">JUMLAH KESELURUHAN</span>
+                                <span class="font-bold text-2xl text-${team.color}-700">${calculateTotalScores()[teamKey]} mata</span>
+                            </div>
+                        </div>
+                        
+                        <button onclick="closeBreakdownModal()" class="w-full mt-4 bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                            Tutup
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Close breakdown modal
+        window.closeBreakdownModal = function() {
+            const modal = document.getElementById('breakdownModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Show success message modal
+        function showSuccessMessage(message) {
+            const modalHTML = `
+                <div id="successModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeSuccessModal()">
+                    <div class="bg-white rounded-2xl p-6 max-w-sm w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center">
+                            <div class="text-4xl mb-4">✅</div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Berjaya!</h3>
+                            <p class="text-gray-600 mb-6">${message}</p>
+                            <button onclick="closeSuccessModal()" class="w-full bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded-lg font-medium transition-colors">
+                                OK
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            
+            // Auto close after 3 seconds
+            setTimeout(() => {
+                closeSuccessModal();
+            }, 3000);
+        }
+
+        // Close success modal
+        window.closeSuccessModal = function() {
+            const modal = document.getElementById('successModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Select category function for tabs
+        window.selectCategory = function(category) {
+            // Update hidden input
+            document.getElementById('currentCategory').value = category;
+            
+            // Update tab appearance - remove active from all tab types
+            document.querySelectorAll('.category-tab-8, .category-tab-10, .category-tab-12').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`[data-category="${category}"]`).classList.add('active');
+            
+            // Update position grid
+            updatePositionGrid();
+        }
+
+        // Papar kedudukan untuk kategori semasa
+        function updatePositionGrid() {
+            const category = document.getElementById('currentCategory').value;
+            
+            Object.keys(teams).forEach(teamKey => {
+                const container = document.getElementById(`${teamKey}Positions`);
+                container.innerHTML = '';
+                
+                // Papar 20 kedudukan
+                for (let position = 1; position <= 20; position++) {
+                    const points = 21 - position; // 20 mata untuk tempat 1, 19 untuk tempat 2, dst
+                    const isSelected = scores[category][teamKey].includes(points);
+                    
+                    // Semak jika kedudukan ini sudah diambil oleh pasukan lain
+                    let isDisabled = false;
+                    let takenByTeam = '';
+                    Object.keys(teams).forEach(otherTeam => {
+                        if (otherTeam !== teamKey && scores[category][otherTeam].includes(points)) {
+                            isDisabled = true;
+                            takenByTeam = teams[otherTeam].name;
+                        }
+                    });
+                    
+                    const disabledClass = isDisabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:bg-white hover:bg-opacity-50';
+                    const disabledText = isDisabled ? ` (Diambil ${takenByTeam})` : '';
+                    
+                    container.innerHTML += `
+                        <label class="flex items-center space-x-2 cursor-pointer p-2 rounded-lg hover:bg-white hover:bg-opacity-50 transition-colors ${disabledClass}">
+                            <input type="checkbox" 
+                                   ${isSelected ? 'checked' : ''} 
+                                   ${isDisabled && !isSelected ? 'disabled' : ''}
+                                   onchange="togglePosition('${category}', '${teamKey}', ${position}, ${points})"
+                                   class="w-4 h-4 text-${teams[teamKey].color}-600 rounded focus:ring-2 focus:ring-${teams[teamKey].color}-500">
+                            <span class="text-sm font-medium">Tempat ${position}</span>
+                            ${isDisabled ? `<span class="text-xs text-red-500 ml-auto">${teams[Object.keys(teams).find(t => scores[category][t].includes(points))].name}</span>` : ''}
+                        </label>
+                    `;
+                }
+            });
+        }
+
+        // Toggle kedudukan pelari
+        window.togglePosition = function(category, team, position, points) {
+            const index = scores[category][team].indexOf(points);
+            
+            if (index > -1) {
+                // Buang markah jika sudah ada
+                scores[category][team].splice(index, 1);
+            } else {
+                // Semak jika kedudukan ini sudah diambil oleh pasukan lain
+                let positionTaken = false;
+                Object.keys(teams).forEach(otherTeam => {
+                    if (otherTeam !== team && scores[category][otherTeam].includes(points)) {
+                        positionTaken = true;
+                    }
+                });
+                
+                if (positionTaken) {
+                    showSuccessMessage(`Tempat ${position} sudah diambil oleh pasukan lain!`);
+                    return;
+                }
+                
+                // Tambah markah jika belum ada
+                scores[category][team].push(points);
+            }
+            
+            saveData();
+            updateLeaderboard();
+            updatePositionGrid(); // Refresh grid untuk update status disabled
+        }
+
+        // Clear kategori semasa
+        window.clearCurrentCategory = function() {
+            const category = document.getElementById('currentCategory').value;
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            // Create confirmation modal
+            const modalHTML = `
+                <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeConfirmModal()">
+                    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl mb-4">⚠️</div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Pengesahan Diperlukan</h3>
+                            <p class="text-gray-600 mb-6">Adakah anda pasti mahu kosongkan semua keputusan untuk kategori <strong>${categoryNames[category]}</strong>?</p>
+                            <p class="text-sm text-red-600">Tindakan ini akan padam semua data dalam kategori ini sahaja.</p>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button onclick="confirmClearCategory()" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Ya, Kosongkan
+                            </button>
+                            <button onclick="closeConfirmModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Confirm clear category
+        window.confirmClearCategory = function() {
+            const category = document.getElementById('currentCategory').value;
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            scores[category] = { delima: [], nilam: [], topaz: [], zamrud: [] };
+            saveData();
+            updatePositionGrid();
+            updateLeaderboard();
+            closeConfirmModal();
+            showSuccessMessage(`Kategori ${categoryNames[category]} telah dikosongkan!`);
+        }
+        
+        // Close confirmation modal
+        window.closeConfirmModal = function() {
+            const modal = document.getElementById('confirmModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Clear pasukan tertentu dalam kategori semasa
+        window.clearTeamCategory = function(teamKey) {
+            const category = document.getElementById('currentCategory').value;
+            const teamName = teams[teamKey].name;
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            // Create confirmation modal
+            const modalHTML = `
+                <div id="clearTeamModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeClearTeamModal()">
+                    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl mb-4">${teams[teamKey].emoji}</div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">Pengesahan Diperlukan</h3>
+                            <p class="text-gray-600 mb-4">Adakah anda pasti mahu kosongkan data pasukan <strong>${teamName}</strong> dalam kategori <strong>${categoryNames[category]}</strong>?</p>
+                            <div class="bg-orange-50 border border-orange-200 rounded-lg p-4 mb-4">
+                                <p class="text-sm text-orange-700 font-medium">⚠️ PERHATIAN:</p>
+                                <p class="text-sm text-orange-600 mt-1">Tindakan ini akan padam semua kedudukan pasukan ${teamName} dalam kategori ini sahaja.</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button onclick="confirmClearTeam('${teamKey}')" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Ya, Kosongkan
+                            </button>
+                            <button onclick="closeClearTeamModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Confirm clear team
+        window.confirmClearTeam = function(teamKey) {
+            const category = document.getElementById('currentCategory').value;
+            const teamName = teams[teamKey].name;
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            // Clear data
+            scores[category][teamKey] = [];
+            saveData();
+            updatePositionGrid();
+            updateLeaderboard();
+            closeClearTeamModal();
+            
+            // Show success message
+            showSuccessMessage(`Data pasukan ${teamName} dalam kategori ${categoryNames[category]} telah dibersihkan!`);
+        }
+        
+        // Close clear team modal
+        window.closeClearTeamModal = function() {
+            const modal = document.getElementById('clearTeamModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Reset kategori semasa
+        window.resetCategory = function() {
+            const category = document.getElementById('categorySelect').value;
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+            
+            if (confirm(`Adakah anda pasti mahu reset semua data untuk kategori ${categoryNames[category]}?`)) {
+                scores[category] = { delima: [], nilam: [], topaz: [], zamrud: [] };
+                saveData();
+                updatePositionGrid();
+                updateLeaderboard();
+                alert(`Kategori ${categoryNames[category]} telah direset!`);
+            }
+        }
+
+        // Reset semua data
+        window.resetAll = function() {
+            // Create confirmation modal
+            const modalHTML = `
+                <div id="resetModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeResetModal()">
+                    <div class="bg-white rounded-2xl p-6 max-w-md w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl mb-4">🚨</div>
+                            <h3 class="text-xl font-bold text-gray-800 mb-4">AMARAN: Reset Keputusan</h3>
+                            <p class="text-gray-600 mb-4">Adakah anda pasti mahu <strong>RESET SEMUA</strong> data kejohanan?</p>
+                            <div class="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+                                <p class="text-sm text-red-700 font-medium">⚠️ PERHATIAN:</p>
+                                <p class="text-sm text-red-600 mt-1">Tindakan ini akan padam SEMUA keputusan dalam SEMUA kategori dan tidak boleh dibatalkan!</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button onclick="confirmResetAll()" class="flex-1 bg-red-600 hover:bg-red-700 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Ya, Reset Semua
+                            </button>
+                            <button onclick="closeResetModal()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                Batal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+        
+        // Confirm reset all
+        window.confirmResetAll = function() {
+            scores = {
+                perempuan8: { delima: [], nilam: [], topaz: [], zamrud: [] },
+                lelaki8: { delima: [], nilam: [], topaz: [], zamrud: [] },
+                perempuan10: { delima: [], nilam: [], topaz: [], zamrud: [] },
+                lelaki10: { delima: [], nilam: [], topaz: [], zamrud: [] },
+                perempuan12: { delima: [], nilam: [], topaz: [], zamrud: [] },
+                lelaki12: { delima: [], nilam: [], topaz: [], zamrud: [] }
+            };
+            localStorage.removeItem('crossCountryScores');
+            updatePositionGrid();
+            updateLeaderboard();
+            closeResetModal();
+            showSuccessMessage('SEMUA data kejohanan telah direset! Sistem kembali kepada keadaan awal.');
+        }
+        
+        // Close reset modal
+        window.closeResetModal = function() {
+            const modal = document.getElementById('resetModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        // Admin login functions
+        window.showAdminLogin = function() {
+            const modalHTML = `
+                <div id="adminLoginModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onclick="closeAdminLogin()">
+                    <div class="bg-white rounded-2xl p-8 max-w-sm w-full mx-4" onclick="event.stopPropagation()">
+                        <div class="text-center mb-6">
+                            <div class="text-4xl mb-2">🔐</div>
+                            <h3 class="text-2xl font-bold text-gray-800">LOGIN ADMIN</h3>
+                            <p class="text-gray-600 mt-2">Masukkan kata laluan untuk akses kawalan admin</p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Kata Laluan:</label>
+                            <input type="password" id="adminPassword" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent" placeholder="Masukkan kata laluan" onkeypress="if(event.key==='Enter') adminLogin()">
+                        </div>
+                        
+                        <div class="flex gap-3">
+                            <button onclick="adminLogin()" class="flex-1 bg-purple-600 hover:bg-purple-700 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                MASUK
+                            </button>
+                            <button onclick="closeAdminLogin()" class="flex-1 bg-gray-500 hover:bg-gray-600 text-white py-3 px-4 rounded-lg font-medium transition-colors">
+                                BATAL
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            // Focus on password input
+            setTimeout(() => {
+                document.getElementById('adminPassword').focus();
+            }, 100);
+        }
+
+        window.closeAdminLogin = function() {
+            const modal = document.getElementById('adminLoginModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        window.adminLogin = function() {
+            const password = document.getElementById('adminPassword').value;
+            
+            if (password === 'admin123') {
+                document.getElementById('adminPanel').classList.remove('hidden');
+                closeAdminLogin();
+                showSuccessMessage('Login berjaya! Selamat datang Admin.');
+                // Scroll to admin panel
+                document.getElementById('adminPanel').scrollIntoView({ behavior: 'smooth' });
+            } else if (password !== '') {
+                showSuccessMessage('Kata laluan salah! Sila cuba lagi.');
+                document.getElementById('adminPassword').value = '';
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        window.adminLogout = function() {
+            document.getElementById('adminPanel').classList.add('hidden');
+            showSuccessMessage('Anda telah log keluar dari panel admin.');
+        }
+
+
+
+        // Download PDF function
+        window.downloadPDF = function() {
+            const totals = calculateTotalScores();
+            const sortedTeams = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+            const categoryNames = {
+                perempuan8: 'Perempuan 8 Tahun',
+                lelaki8: 'Lelaki 8 Tahun',
+                perempuan10: 'Perempuan 10 Tahun',
+                lelaki10: 'Lelaki 10 Tahun',
+                perempuan12: 'Perempuan 12 Tahun',
+                lelaki12: 'Lelaki 12 Tahun'
+            };
+
+            // Create PDF content
+            const currentTournamentName = document.getElementById('tournamentName').textContent;
+            const currentSchoolName = document.getElementById('schoolName').textContent;
+            
+            let pdfContent = `
+${currentTournamentName.toUpperCase()}
+${currentSchoolName}
+${new Date().toLocaleDateString('ms-MY')}
+
+===========================================
+KEDUDUKAN KESELURUHAN
+===========================================
+
+`;
+
+            // Add overall standings
+            sortedTeams.forEach(([teamKey, score], index) => {
+                const team = teams[teamKey];
+                const position = index + 1;
+                let medal = '';
+                
+                if (position === 1) medal = '🥇';
+                else if (position === 2) medal = '🥈';
+                else if (position === 3) medal = '🥉';
+                
+                pdfContent += `${position}. ${team.name} ${team.emoji} - ${score} mata ${medal}\n`;
+            });
+
+            pdfContent += `\n===========================================\nPECAHAN MARKAH MENGIKUT KATEGORI\n===========================================\n\n`;
+
+            // Add breakdown by category
+            Object.keys(scores).forEach(category => {
+                pdfContent += `${categoryNames[category]}:\n`;
+                pdfContent += `${'='.repeat(categoryNames[category].length + 1)}\n`;
+                
+                Object.keys(teams).forEach(teamKey => {
+                    const team = teams[teamKey];
+                    const categoryScore = scores[category][teamKey].reduce((sum, score) => sum + score, 0);
+                    if (categoryScore > 0) {
+                        pdfContent += `${team.name}: ${categoryScore} mata\n`;
+                    }
+                });
+                pdfContent += '\n';
+            });
+
+            pdfContent += `\n===========================================\nSISTEM PEMARKAHAN\n===========================================\n`;
+            pdfContent += `Tempat 1: 20 mata\nTempat 2: 19 mata\nTempat 3: 18 mata\n...\nTempat 20: 1 mata\n\n`;
+            pdfContent += `Laporan dijana pada: ${new Date().toLocaleString('ms-MY')}\n`;
+            pdfContent += `Sistem Pemarkahan Automatik - ${currentSchoolName}`;
+
+            // Create and download the file
+            const blob = new Blob([pdfContent], { type: 'text/plain;charset=utf-8' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Keputusan_Merentas_Desa_${new Date().toISOString().split('T')[0]}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            showSuccessMessage('Keputusan telah dimuat turun sebagai fail teks! Anda boleh buka dengan mana-mana aplikasi untuk dicetak atau disimpan sebagai PDF.');
+        }
+
+        // Tournament Name Functions
+        window.updateTournamentNames = function() {
+            const tournamentName = document.getElementById('tournamentNameInput').value.trim();
+            const schoolName = document.getElementById('schoolNameInput').value.trim();
+            
+            if (!tournamentName && !schoolName) {
+                showSuccessMessage('Sila masukkan sekurang-kurangnya satu nama untuk dikemas kini.');
+                return;
+            }
+            
+            // Update display if values are provided
+            if (tournamentName) {
+                document.getElementById('tournamentName').textContent = tournamentName;
+                localStorage.setItem('tournamentName', tournamentName);
+            }
+            
+            if (schoolName) {
+                document.getElementById('schoolName').textContent = schoolName;
+                localStorage.setItem('schoolName', schoolName);
+            }
+            
+            showSuccessMessage('Nama kejohanan telah dikemas kini!');
+        }
+        
+        window.resetTournamentNames = function() {
+            // Reset to default values
+            document.getElementById('tournamentName').textContent = 'Kejohanan Merentas Desa';
+            document.getElementById('schoolName').textContent = 'SEKOLAH KEBANGSAAN KEM ISKANDAR';
+            
+            // Clear localStorage
+            localStorage.removeItem('tournamentName');
+            localStorage.removeItem('schoolName');
+            
+            // Clear input fields
+            document.getElementById('tournamentNameInput').value = '';
+            document.getElementById('schoolNameInput').value = '';
+            
+            showSuccessMessage('Nama kejohanan telah direset kepada asal!');
+        }
+        
+        // Load tournament names from localStorage
+        function loadTournamentNames() {
+            const savedTournamentName = localStorage.getItem('tournamentName');
+            const savedSchoolName = localStorage.getItem('schoolName');
+            
+            if (savedTournamentName) {
+                document.getElementById('tournamentName').textContent = savedTournamentName;
+                document.getElementById('tournamentNameInput').value = savedTournamentName;
+            }
+            
+            if (savedSchoolName) {
+                document.getElementById('schoolName').textContent = savedSchoolName;
+                document.getElementById('schoolNameInput').value = savedSchoolName;
+            }
+        }
+
+        // Background Image Functions
+        window.handleBackgroundImage = function() {
+            const input = document.getElementById('backgroundImageInput');
+            const file = input.files[0];
+            
+            if (!file) return;
+            
+            // Check file size (5MB limit)
+            if (file.size > 5 * 1024 * 1024) {
+                showSuccessMessage('Saiz fail terlalu besar! Sila pilih gambar kurang dari 5MB.');
+                input.value = '';
+                return;
+            }
+            
+            // Check file type
+            if (!file.type.startsWith('image/')) {
+                showSuccessMessage('Format fail tidak disokong! Sila pilih fail gambar (JPG, PNG, GIF).');
+                input.value = '';
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                
+                // Save to localStorage
+                localStorage.setItem('headerBackgroundImage', imageData);
+                
+                // Apply background image
+                applyBackgroundImage(imageData);
+                
+                // Update status
+                updateImageStatus(`✅ Gambar berjaya dimuat naik: ${file.name}`);
+                
+                showSuccessMessage('Gambar latar header telah dikemas kini!');
+            };
+            
+            reader.readAsDataURL(file);
+        }
+        
+        window.applyBackgroundImage = function(imageData) {
+            const headerBackground = document.getElementById('headerBackground');
+            const headerOverlay = document.getElementById('headerOverlay');
+            const headerTitle = document.getElementById('headerTitle');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+            const headerDescription = document.getElementById('headerDescription');
+            
+            // Set background image
+            headerBackground.style.backgroundImage = `url(${imageData})`;
+            headerBackground.style.opacity = '1';
+            
+            // Add dark overlay for better text readability
+            headerOverlay.style.opacity = '0.4';
+            
+            // Change text colors to white for better contrast
+            headerTitle.style.color = 'white';
+            headerTitle.style.textShadow = '2px 2px 4px rgba(0,0,0,0.8)';
+            headerSubtitle.style.color = 'white';
+            headerSubtitle.style.textShadow = '2px 2px 4px rgba(0,0,0,0.8)';
+            headerDescription.style.color = 'white';
+            headerDescription.style.textShadow = '1px 1px 2px rgba(0,0,0,0.8)';
+        }
+        
+        window.removeBackgroundImage = function() {
+            // Remove from localStorage
+            localStorage.removeItem('headerBackgroundImage');
+            
+            // Reset background
+            const headerBackground = document.getElementById('headerBackground');
+            const headerOverlay = document.getElementById('headerOverlay');
+            
+            headerBackground.style.backgroundImage = 'none';
+            headerBackground.style.opacity = '0';
+            headerOverlay.style.opacity = '0';
+            
+            // Reset text colors
+            resetHeaderText();
+            
+            // Clear file input
+            document.getElementById('backgroundImageInput').value = '';
+            
+            // Update status
+            updateImageStatus('📷 Status: Tiada gambar latar dipilih');
+            
+            showSuccessMessage('Gambar latar header telah dibuang!');
+        }
+        
+        window.resetHeaderText = function() {
+            const headerTitle = document.getElementById('headerTitle');
+            const headerSubtitle = document.getElementById('headerSubtitle');
+            const headerDescription = document.getElementById('headerDescription');
+            
+            // Reset to original colors
+            headerTitle.style.color = '#1f2937'; // text-gray-800
+            headerTitle.style.textShadow = 'none';
+            headerSubtitle.style.color = '#2563eb'; // text-blue-600
+            headerSubtitle.style.textShadow = 'none';
+            headerDescription.style.color = '#4b5563'; // text-gray-600
+            headerDescription.style.textShadow = 'none';
+            
+            showSuccessMessage('Warna teks header telah direset!');
+        }
+        
+        function updateImageStatus(message) {
+            const statusElement = document.getElementById('imageStatus');
+            statusElement.textContent = message;
+            
+            if (message.includes('✅')) {
+                statusElement.className = 'mt-3 p-2 rounded-lg bg-green-100 text-sm text-green-700';
+            } else if (message.includes('❌')) {
+                statusElement.className = 'mt-3 p-2 rounded-lg bg-red-100 text-sm text-red-700';
+            } else {
+                statusElement.className = 'mt-3 p-2 rounded-lg bg-gray-100 text-sm text-gray-600';
+            }
+        }
+        
+        // Load background image on page load
+        function loadBackgroundImage() {
+            const savedImage = localStorage.getItem('headerBackgroundImage');
+            if (savedImage) {
+                applyBackgroundImage(savedImage);
+                updateImageStatus('✅ Gambar latar dimuat dari simpanan');
+            }
+        }
+
+        // Initialize tabs
+        function initializeTabs() {
+            // Set first tab as active
+            document.querySelector('[data-category="perempuan8"]').classList.add('active');
+        }
+
+        // Inisialisasi sistem
+        loadData();
+        loadTournamentNames();
+        loadBackgroundImage();
+        updateLeaderboard();
+        updatePositionGrid();
+        
+        // Initialize tabs when DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeTabs();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9747c7d983efa697',t:'MTc1NjA5MDIxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
